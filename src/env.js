@@ -23,6 +23,8 @@ export const env = createEnv({
     GITHUB_CLIENT_SECRET: z.string(),
     LINKEDIN_CLIENT_ID: z.string(),
     LINKEDIN_CLIENT_SECRET: z.string(),
+    WEB3FORMS_ACCESS_KEY: z.string(),
+    ADMIN_EMAIL: z.string().email(),
   },
 
   /**
@@ -53,6 +55,8 @@ export const env = createEnv({
     GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET,
     LINKEDIN_CLIENT_ID: process.env.LINKEDIN_CLIENT_ID,
     LINKEDIN_CLIENT_SECRET: process.env.LINKEDIN_CLIENT_SECRET,
+    WEB3FORMS_ACCESS_KEY: process.env.WEB3FORMS_ACCESS_KEY,
+    ADMIN_EMAIL: process.env.ADMIN_EMAIL,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

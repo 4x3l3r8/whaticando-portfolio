@@ -72,6 +72,7 @@ model Profile {
     bio            String?
     location       String?
     website        String?
+    resumeUrl      String?
     githubUsername String?
     githubToken    String? // For storing the GitHub Personal Access Token
     skills         String[]
@@ -126,8 +127,11 @@ model WorkExperience {
 }
 
 model ContactFormSubmission {
-    id      String @id @default(cuid())
-    name    String
-    email   String
-    message String
+    id         String    @id @default(cuid())
+    name       String
+    email      String
+    message    String
+    read       Boolean   @default(false)
+    archivedAt DateTime?
+    createdAt  DateTime  @default(now())
 }

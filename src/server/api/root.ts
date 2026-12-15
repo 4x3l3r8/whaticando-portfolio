@@ -2,6 +2,10 @@ import { postRouter } from "@/server/api/routers/post";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 import { accountRouter } from "./routers/account";
 import { contactRouter } from "./routers/contact";
+import { dashboardRouter } from "./routers/dashboard";
+import { profileRouter } from "./routers/profile";
+import { projectRouter } from "./routers/project";
+import { workExperienceRouter } from "./routers/workExperience";
 
 /**
  * This is the primary router for your server.
@@ -12,6 +16,10 @@ export const appRouter = createTRPCRouter({
   post: postRouter,
   account: accountRouter,
   contact: contactRouter,
+  dashboard: dashboardRouter,
+  project: projectRouter,
+  workExperience: workExperienceRouter,
+  profile: profileRouter,
 });
 
 // export type definition of API

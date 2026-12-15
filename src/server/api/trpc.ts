@@ -11,6 +11,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
+import { env } from "@/env";
 import { getServerAuthSession } from "@/server/auth";
 import { db } from "@/server/db";
 
@@ -131,3 +132,17 @@ export const protectedProcedure = t.procedure
       },
     });
   });
+
+/**
+ * Admin-only procedure
+ *
+ * Extends `protectedProcedure` and additionally restricts access to the single
+ * admin user identified by the ADMIN_EMAIL environment variable. Throws
+ * FORBIDDEN if the session user's email is missing or does not match.
+ */
+export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (!ctx.session.user.email || ctx.session.user.email !== env.ADMIN_EMAIL) {
+    throw new TRPCError({ code: "FORBIDDEN" });
+  }
+  return next({ ctx });
+});

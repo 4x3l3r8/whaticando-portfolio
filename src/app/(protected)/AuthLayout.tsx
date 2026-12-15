@@ -2,51 +2,35 @@
 
 import { Box, Flex, HStack, Heading, IconButton, List, ListIcon, ListItem, type ListItemProps, Stack, Text, useColorModeValue, useDisclosure } from '@chakra-ui/react'
 import { type Session } from "next-auth"
-import { AiOutlineDashboard, AiOutlineFolderOpen, AiOutlineSetting, AiOutlineUserSwitch } from 'react-icons/ai'
+import { AiOutlineDashboard, AiOutlineFolderOpen, AiOutlineMail } from 'react-icons/ai'
 import { BiLogOut, BiMenu } from 'react-icons/bi'
-import { RiTodoLine } from 'react-icons/ri'
+import { RiBriefcaseLine } from 'react-icons/ri'
 import { AvatarMenu } from '../_components/shared'
 import { signOut } from 'next-auth/react'
+import Link from 'next/link'
 
-type ListItem = {
+type ListItemType = {
     text?: string
     icon: React.ElementType
+    href?: string
 } & ListItemProps
 
-const listItems: ListItem[] = [
-    {
-        text: 'Dashboard',
-        icon: AiOutlineDashboard,
-    },
-    {
-        text: 'Settings',
-        icon: AiOutlineSetting,
-    },
-    {
-        text: 'Users',
-        icon: AiOutlineUserSwitch,
-    },
-    {
-        text: 'Tasks',
-        icon: RiTodoLine,
-    },
-    {
-        text: 'Folder',
-        icon: AiOutlineFolderOpen,
-    },
+const listItems: ListItemType[] = [
+    { text: 'Dashboard', icon: AiOutlineDashboard, href: '/dashboard' },
+    { text: 'Projects', icon: AiOutlineFolderOpen, href: '/dashboard/projects' },
+    { text: 'Experience', icon: RiBriefcaseLine, href: '/dashboard/experience' },
+    { text: 'Messages', icon: AiOutlineMail, href: '/dashboard/messages' },
 ]
 
 /**
  * The default layout for authenticated routes.
- *
- * This component renders a navigation bar and a sidebar with the given children as the main content.
- *
- * @param children - The main content of the page.
  */
 export function AuthLayout({ children, session }: Readonly<{ children: React.ReactNode, session: Session }>) {
     const { getButtonProps, isOpen } = useDisclosure()
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const buttonProps = getButtonProps()
+    const sidebarBorder = useColorModeValue('gray.200', 'gray.900')
+    const mainBg = useColorModeValue('gray.50', 'gray.900')
 
     return (
         <>
@@ -56,21 +40,20 @@ export function AuthLayout({ children, session }: Readonly<{ children: React.Rea
                     <Heading as='h1' size="md" color={"white"}>{"WhatICanDo"}</Heading>
                 </HStack>
                 <HStack spacing="3">
-                    {/* <IconButton variant="ghost" isRound={true} size="lg" aria-label='earth icon' icon={<IoEarthOutline />} /> */}
                     <Text color={"primary.50"} fontWeight={"bold"}>Hi, {session.user.name}!</Text>
                     <AvatarMenu user={session.user} />
                 </HStack>
             </Flex>
             <HStack align="start" spacing={0}>
-                <Box as="aside" minH="calc(100vh - var(--chakra-sizes-16))" w={isOpen ? 72 : 12} borderRight="2px" borderColor={useColorModeValue('gray.200', 'gray.900')} transition="width 0.25s ease">
+                <Box as="aside" minH="calc(100vh - var(--chakra-sizes-16))" w={isOpen ? 72 : 12} borderRight="2px" borderColor={sidebarBorder} transition="width 0.25s ease">
                     <Stack as={List} h={"calc(100vh - var(--chakra-sizes-16))"} spacing={3} p="0.5">
                         {
-                            listItems.map(item => (<ListElement key={item.text} icon={item.icon} text={isOpen ? item.text : ''} />))
+                            listItems.map(item => (<ListElement key={item.text} icon={item.icon} text={isOpen ? item.text : ''} href={item.href} />))
                         }
                         <ListElement onClick={async () => { await signOut() }} icon={BiLogOut} text={isOpen ? 'Logout' : ""} mt={"auto"} />
                     </Stack>
                 </Box>
-                <Flex as="main" w='full' minH="calc(100vh - var(--chakra-sizes-16))" bg={useColorModeValue('gray.50', 'gray.900')}>
+                <Flex as="main" w='full' minH="calc(100vh - var(--chakra-sizes-16))" bg={mainBg}>
                     {children}
                 </Flex>
             </HStack>
@@ -78,13 +61,15 @@ export function AuthLayout({ children, session }: Readonly<{ children: React.Rea
     )
 }
 
-const ListElement = ({ icon, text, ...rest }: ListItem) => {
-    return (
-        <ListItem as={HStack} spacing={0} h="10" pl="2.5" color={"primary.100"} cursor="pointer" _hover={{ bg: useColorModeValue('gray.50', 'gray.700'), color: "primary.600" }} rounded="md" {...rest}>
+const ListElement = ({ icon, text, href, ...rest }: ListItemType) => {
+    const hoverBg = useColorModeValue('gray.50', 'gray.700')
+    const row = (
+        <ListItem as={HStack} spacing={0} h="10" pl="2.5" color={"primary.100"} cursor="pointer" _hover={{ bg: hoverBg, color: "primary.600" }} rounded="md" {...rest}>
             <ListIcon boxSize={5} as={icon} />
             {
                 text && <Text>{text}</Text>
             }
         </ListItem>
     )
+    return href ? <Link href={href} style={{ width: "100%" }}>{row}</Link> : row
 }

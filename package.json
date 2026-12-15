@@ -13,7 +13,7 @@
     "postinstall": "prisma generate",
     "lint": "next lint",
     "started": "next start",
-    "start": "node src/server.ts"
+    "start": "next start"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^1.6.0",
@@ -54,7 +54,11 @@
     "eslint": "^8.57.0",
     "eslint-config-next": "^14.2.4",
     "prisma": "^5.14.0",
+    "tsx": "^4.19.2",
     "typescript": "^5.5.3"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "ct3aMetadata": {
     "initVersion": "7.37.0"

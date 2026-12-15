@@ -1,17 +1,19 @@
 import { Box } from "@chakra-ui/react";
+import { api } from "@/trpc/server";
 
 export default async function Resume() {
+  const profile = await api.profile.getPublic();
+
   return (
     <Box w={"100%"}>
       <Box pos={"relative"} zIndex={"1"} mx={"auto"} w={{ lg: "40%" }} my={4}>
-        <Box
-          as={"iframe"}
-          w={"full"}
-          //   pos={"absolute"}
-          src="https://drive.google.com/file/d/1DW_M8WeHG2Ksc6TtByr3CVofKA6aUX6r/preview"
-          minH={600}
-          h={"fit-content"}
-        ></Box>
+        {profile?.resumeUrl ? (
+          <Box as={"iframe"} w={"full"} src={profile.resumeUrl} minH={600} h={"fit-content"}></Box>
+        ) : (
+          <Box color="white" textAlign="center" py={10}>
+            Resume not available yet.
+          </Box>
+        )}
       </Box>
     </Box>
   );
