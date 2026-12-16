@@ -24,7 +24,7 @@ export const env = createEnv({
     LINKEDIN_CLIENT_ID: z.string(),
     LINKEDIN_CLIENT_SECRET: z.string(),
     WEB3FORMS_ACCESS_KEY: z.string(),
-    ADMIN_EMAIL: z.string().email(),
+    ADMIN_EMAIL: z.string(),
   },
 
   /**
