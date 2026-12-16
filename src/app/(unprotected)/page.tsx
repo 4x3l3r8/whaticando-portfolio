@@ -1,5 +1,18 @@
+import type { Metadata } from "next";
+
 import { api } from "@/trpc/server";
 import { ContactSection, Hero, Projects, StackSection, ToolsMarquee, WorkExperience } from "../_components/landingPage";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await api.profile.getPublic();
+  const name = profile?.user?.name ?? "Portfolio";
+  const description = profile?.bio ?? "Developer portfolio.";
+  return {
+    title: name,
+    description,
+    openGraph: { title: name, description },
+  };
+}
 
 export default async function Home() {
   const [projects, experiences, profile] = await Promise.all([

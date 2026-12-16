@@ -27,6 +27,7 @@ const navItems = [
   { name: "Certificate", path: "/certificates" },
   { name: "Experience", path: "/#experience" },
   { name: "Project", path: "/#projects" },
+  { name: "Writing", path: "/blog" },
   { name: "Resume", path: "/resume" },
   { name: "Contact", path: "/#contact" },
 ];

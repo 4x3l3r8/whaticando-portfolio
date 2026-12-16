@@ -1,8 +1,9 @@
-import { postRouter } from "@/server/api/routers/post";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 import { accountRouter } from "./routers/account";
+import { blogPostRouter } from "./routers/blogPost";
 import { contactRouter } from "./routers/contact";
 import { dashboardRouter } from "./routers/dashboard";
+import { githubRouter } from "./routers/github";
 import { profileRouter } from "./routers/profile";
 import { projectRouter } from "./routers/project";
 import { workExperienceRouter } from "./routers/workExperience";
@@ -13,10 +14,11 @@ import { workExperienceRouter } from "./routers/workExperience";
  * All routers added in /api/routers should be manually added here.
  */
 export const appRouter = createTRPCRouter({
-  post: postRouter,
   account: accountRouter,
+  blogPost: blogPostRouter,
   contact: contactRouter,
   dashboard: dashboardRouter,
+  github: githubRouter,
   project: projectRouter,
   workExperience: workExperienceRouter,
   profile: profileRouter,
@@ -27,9 +29,5 @@ export type AppRouter = typeof appRouter;
 
 /**
  * Create a server-side caller for the tRPC API.
- * @example
- * const trpc = createCaller(createContext);
- * const res = await trpc.post.all();
- *       ^? Post[]
  */
 export const createCaller = createCallerFactory(appRouter);

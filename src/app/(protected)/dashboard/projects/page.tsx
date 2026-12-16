@@ -7,6 +7,7 @@ import {
 } from "@chakra-ui/react";
 import { useState } from "react";
 import { api } from "@/trpc/react";
+import { useUploadThing } from "@/utils/uploadthing";
 
 type FormState = {
   id?: string;
@@ -34,6 +35,17 @@ export default function ProjectsManager() {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [form, setForm] = useState<FormState>(emptyForm);
 
+  const { startUpload, isUploading } = useUploadThing("projectImage", {
+    onClientUploadComplete: (res) => {
+      const url = res?.[0]?.url;
+      if (url) setForm((f) => ({ ...f, imageUrl: url }));
+      toast({ title: "Image uploaded", status: "success" });
+    },
+    onUploadError: (e) => {
+      toast({ title: "Upload failed", description: e.message, status: "error" });
+    },
+  });
+
   const { data: projects, isLoading } = api.project.getAll.useQuery();
 
   const invalidate = async () => {
@@ -53,6 +65,15 @@ export default function ProjectsManager() {
   });
   const publishMutation = api.project.setPublished.useMutation({
     onSuccess: async () => { await invalidate(); },
+  });
+  const syncMutation = api.github.sync.useMutation({
+    onSuccess: async (res) => {
+      await invalidate();
+      toast({ title: "GitHub sync complete", description: `${res.created} created, ${res.updated} updated, ${res.skipped} skipped`, status: "success" });
+    },
+    onError: (e) => {
+      toast({ title: "Sync failed", description: e.message, status: "error" });
+    },
   });
 
   const openNew = () => { setForm(emptyForm); onOpen(); };
@@ -87,7 +108,10 @@ export default function ProjectsManager() {
     <Box w="full" p={{ base: 4, md: 8 }} color="white">
       <Flex justify="space-between" align="center" mb={6}>
         <Heading size="lg">Projects</Heading>
-        <Button colorScheme="blue" onClick={openNew}>New Project</Button>
+        <HStack>
+          <Button variant="outline" onClick={() => syncMutation.mutate()} isLoading={syncMutation.isPending}>Sync GitHub</Button>
+          <Button colorScheme="blue" onClick={openNew}>New Project</Button>
+        </HStack>
       </Flex>
 
       {isLoading ? (
@@ -128,7 +152,15 @@ export default function ProjectsManager() {
             <Stack spacing={3}>
               <FormControl isRequired><FormLabel>Title</FormLabel><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></FormControl>
               <FormControl isRequired><FormLabel>Description</FormLabel><Textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></FormControl>
-              <FormControl><FormLabel>Image URL</FormLabel><Input value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} /></FormControl>
+              <FormControl>
+                <FormLabel>Image URL</FormLabel>
+                <Stack spacing={2}>
+                  <Input value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} />
+                  <Input type="file" accept="image/*" p={1} isDisabled={isUploading} onChange={(e) => { const file = e.target.files?.[0]; if (file) void startUpload([file]); }} />
+                  {isUploading && <Spinner size="sm" />}
+                  {form.imageUrl && <Box as="img" src={form.imageUrl} alt="preview" maxH="120px" borderRadius="md" />}
+                </Stack>
+              </FormControl>
               <FormControl><FormLabel>Project URL</FormLabel><Input value={form.projectUrl} onChange={(e) => setForm({ ...form, projectUrl: e.target.value })} /></FormControl>
               <FormControl><FormLabel>GitHub URL</FormLabel><Input value={form.githubUrl} onChange={(e) => setForm({ ...form, githubUrl: e.target.value })} /></FormControl>
               <FormControl><FormLabel>Technologies (comma separated)</FormLabel><Input value={form.technologies} onChange={(e) => setForm({ ...form, technologies: e.target.value })} /></FormControl>

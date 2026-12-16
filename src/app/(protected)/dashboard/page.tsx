@@ -8,6 +8,7 @@ export default async function Dashboard() {
     { label: "Published projects", number: stats.projects.published, help: `${stats.projects.draft} draft(s)` },
     { label: "Work experience", number: stats.experiences.published, help: `${stats.experiences.draft} draft(s)` },
     { label: "Blog posts", number: stats.posts.published, help: `${stats.posts.draft} draft(s)` },
+    { label: "Blog views", number: stats.posts.views, help: "all time" },
     { label: "Unread messages", number: stats.messages.unread, help: `${stats.messages.total} total` },
   ];
 

@@ -25,6 +25,7 @@ export const env = createEnv({
     LINKEDIN_CLIENT_SECRET: z.string(),
     WEB3FORMS_ACCESS_KEY: z.string(),
     ADMIN_EMAIL: z.string(),
+    UPLOADTHING_TOKEN: z.string().optional(),
   },
 
   /**
@@ -57,6 +58,7 @@ export const env = createEnv({
     LINKEDIN_CLIENT_SECRET: process.env.LINKEDIN_CLIENT_SECRET,
     WEB3FORMS_ACCESS_KEY: process.env.WEB3FORMS_ACCESS_KEY,
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
+    UPLOADTHING_TOKEN: process.env.UPLOADTHING_TOKEN,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

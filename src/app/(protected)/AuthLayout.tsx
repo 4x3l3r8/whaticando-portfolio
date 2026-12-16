@@ -2,9 +2,9 @@
 
 import { Box, Flex, HStack, Heading, IconButton, List, ListIcon, ListItem, type ListItemProps, Stack, Text, useColorModeValue, useDisclosure } from '@chakra-ui/react'
 import { type Session } from "next-auth"
-import { AiOutlineDashboard, AiOutlineFolderOpen, AiOutlineMail } from 'react-icons/ai'
+import { AiOutlineDashboard, AiOutlineFolderOpen, AiOutlineMail, AiOutlineSafetyCertificate } from 'react-icons/ai'
 import { BiLogOut, BiMenu } from 'react-icons/bi'
-import { RiBriefcaseLine } from 'react-icons/ri'
+import { RiArticleLine, RiBriefcaseLine } from 'react-icons/ri'
 import { AvatarMenu } from '../_components/shared'
 import { signOut } from 'next-auth/react'
 import Link from 'next/link'
@@ -19,6 +19,8 @@ const listItems: ListItemType[] = [
     { text: 'Dashboard', icon: AiOutlineDashboard, href: '/dashboard' },
     { text: 'Projects', icon: AiOutlineFolderOpen, href: '/dashboard/projects' },
     { text: 'Experience', icon: RiBriefcaseLine, href: '/dashboard/experience' },
+    { text: 'Blog', icon: RiArticleLine, href: '/dashboard/blog' },
+    { text: 'Certificates', icon: AiOutlineSafetyCertificate, href: '/dashboard/certificates' },
     { text: 'Messages', icon: AiOutlineMail, href: '/dashboard/messages' },
 ]
 

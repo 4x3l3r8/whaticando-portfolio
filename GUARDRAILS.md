@@ -16,6 +16,12 @@ This is a living, database-driven portfolio. Public-facing content comes from th
 - Register every new router in `src/server/api/root.ts`.
 - All environment variables go through `src/env.js`. Never inline secrets in source (a Web3Forms access key was previously hardcoded in `src/server/api/routers/contact.ts` — do not repeat this).
 
+## Database & migrations
+- Schema changes ship as committed Prisma migrations created with `prisma migrate dev`. Never use `prisma db push` against production or any shared database — it is for local/scratch experimentation only, and push-only changes drift from the migration history and break deploys.
+- The production deploy applies migrations automatically: the `build` script runs `prisma migrate deploy && next build`. Because of this, a failing migration correctly blocks the deploy rather than shipping code against a schema that is not there.
+- Write migrations to be idempotent where practical (e.g. `ADD COLUMN IF NOT EXISTS`) so a partially-applied or already-present change can be safely re-run.
+- Commit the generated migration SQL alongside the `schema.prisma` change in the same change set; never let schema and migration history diverge.
+
 ## Stack boundaries
 - Stay on the existing stack: tRPC, Prisma, Chakra UI, Zod, NextAuth, Next.js App Router.
 - No new state-management libraries or UI kits without explicit approval.
