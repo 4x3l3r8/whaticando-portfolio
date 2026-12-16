@@ -1,6 +1,6 @@
 "use client"
 
-import { Box, Flex, HStack, Heading, IconButton, List, ListIcon, ListItem, type ListItemProps, Stack, Text, useColorModeValue, useDisclosure } from '@chakra-ui/react'
+import { Box, Flex, HStack, Heading, IconButton, List, ListIcon, ListItem, type ListItemProps, Stack, Text, useDisclosure } from '@chakra-ui/react'
 import { type Session } from "next-auth"
 import { AiOutlineDashboard, AiOutlineFolderOpen, AiOutlineMail, AiOutlineSafetyCertificate } from 'react-icons/ai'
 import { BiLogOut, BiMenu } from 'react-icons/bi'
@@ -31,11 +31,11 @@ export function AuthLayout({ children, session }: Readonly<{ children: React.Rea
     const { getButtonProps, isOpen } = useDisclosure()
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const buttonProps = getButtonProps()
-    const sidebarBorder = useColorModeValue('gray.200', 'gray.900')
-    const mainBg = useColorModeValue('gray.50', 'gray.900')
+    const sidebarBorder = "whiteAlpha.200"
+    const mainBg = "gray.900"
 
     return (
-        <>
+        <Box bg="gray.900" color="white" minH="100vh">
             <Flex as="nav" alignItems="center" justifyContent="space-between" h='16' py='2.5' pr="2.5">
                 <HStack spacing={2}>
                     <IconButton {...buttonProps} _active='none' colorScheme="whiteAlpha" _focus='none' _hover='none' fontSize="18px" variant='ghost' icon={<BiMenu />} aria-label='open menu' />
@@ -59,12 +59,12 @@ export function AuthLayout({ children, session }: Readonly<{ children: React.Rea
                     {children}
                 </Flex>
             </HStack>
-        </>
+        </Box>
     )
 }
 
 const ListElement = ({ icon, text, href, ...rest }: ListItemType) => {
-    const hoverBg = useColorModeValue('gray.50', 'gray.700')
+    const hoverBg = "whiteAlpha.200"
     const row = (
         <ListItem as={HStack} spacing={0} h="10" pl="2.5" color={"primary.100"} cursor="pointer" _hover={{ bg: hoverBg, color: "primary.600" }} rounded="md" {...rest}>
             <ListIcon boxSize={5} as={icon} />
