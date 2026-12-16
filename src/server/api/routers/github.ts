@@ -13,46 +13,56 @@ type GitHubRepo = {
   archived: boolean;
 };
 
+async function fetchAllRepos(url: string, headers: Record<string, string>): Promise<GitHubRepo[]> {
+  const all: GitHubRepo[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const res = await fetch(`${url}&page=${page}`, { headers });
+    if (!res.ok) {
+      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: `GitHub API error: ${res.status}` });
+    }
+    const batch = (await res.json()) as GitHubRepo[];
+    all.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return all;
+}
+
 export const githubRouter = createTRPCRouter({
   sync: adminProcedure.mutation(async ({ ctx }) => {
+    const account = await ctx.db.account.findFirst({
+      where: { userId: ctx.session.user.id, provider: "github" },
+      select: { access_token: true },
+    });
     const profile = await ctx.db.profile.findFirst({
       select: { githubUsername: true, githubToken: true },
     });
 
-    if (!profile?.githubUsername) {
-      throw new TRPCError({ code: "BAD_REQUEST", message: "No GitHub username set on profile." });
-    }
+    const token = account?.access_token ?? profile?.githubToken ?? null;
 
     const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
-    if (profile.githubToken) {
-      headers.Authorization = `Bearer ${profile.githubToken}`;
+    let listUrl: string;
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+      listUrl =
+        "https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner&visibility=all";
+    } else if (profile?.githubUsername) {
+      listUrl = `https://api.github.com/users/${profile.githubUsername}/repos?per_page=100&sort=updated`;
+    } else {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "No GitHub token or username available to sync." });
     }
 
-    const res = await fetch(
-      `https://api.github.com/users/${profile.githubUsername}/repos?per_page=100&sort=updated`,
-      { headers }
-    );
-
-    if (!res.ok) {
-      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: `GitHub API error: ${res.status}` });
-    }
-
-    const repos = (await res.json()) as GitHubRepo[];
+    const repos = await fetchAllRepos(listUrl, headers);
 
     let created = 0;
     let updated = 0;
     let skipped = 0;
-
     for (const repo of repos) {
       if (repo.fork || repo.archived) {
         skipped++;
         continue;
       }
-
       const technologies = repo.topics?.length ? repo.topics : repo.language ? [repo.language] : [];
-
       const existing = await ctx.db.project.findFirst({ where: { githubUrl: repo.html_url } });
-
       if (existing) {
         await ctx.db.project.update({
           where: { id: existing.id },
@@ -79,7 +89,6 @@ export const githubRouter = createTRPCRouter({
         created++;
       }
     }
-
     return { created, updated, skipped };
   }),
 });
