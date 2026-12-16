@@ -141,7 +141,10 @@ export const protectedProcedure = t.procedure
  * FORBIDDEN if the session user's email is missing or does not match.
  */
 export const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
-  if (!ctx.session.user.email || ctx.session.user.email !== env.ADMIN_EMAIL) {
+  // convert the env from a comma-separated string to an array
+  const adminEmails = env.ADMIN_EMAIL.split(",");
+
+  if (!ctx.session.user.email || !(adminEmails.includes(ctx.session.user.email))) {
     throw new TRPCError({ code: "FORBIDDEN" });
   }
   return next({ ctx });
