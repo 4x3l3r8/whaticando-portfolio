@@ -44,6 +44,26 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   },
+  events: {
+    async signIn({ account }) {
+      if (account) {
+        await db.account.updateMany({
+          where: {
+            provider: account.provider,
+            providerAccountId: account.providerAccountId,
+          },
+          data: {
+            access_token: account.access_token,
+            expires_at: account.expires_at,
+            refresh_token: account.refresh_token,
+            scope: account.scope,
+            token_type: account.token_type,
+            id_token: account.id_token,
+          },
+        });
+      }
+    },
+  },
   adapter: PrismaAdapter(db) as Adapter,
   providers: [
     DiscordProvider({
@@ -56,6 +76,7 @@ export const authOptions: NextAuthOptions = {
       clientSecret: env.GITHUB_CLIENT_SECRET,
       issuer: "https://github.com/login/oauth",
       authorization: { params: { scope: "read:user user:email repo" } },
+      allowDangerousEmailAccountLinking: true,
     }),
     LinkedInProvider({
       clientId: env.LINKEDIN_CLIENT_ID,

@@ -18,6 +18,12 @@ async function fetchAllRepos(url: string, headers: Record<string, string>): Prom
   for (let page = 1; page <= 10; page++) {
     const res = await fetch(`${url}&page=${page}`, { headers });
     if (!res.ok) {
+      if (res.status === 401) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "GitHub rejected the stored token (401). Sign out and sign back in with GitHub to refresh it.",
+        });
+      }
       throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: `GitHub API error: ${res.status}` });
     }
     const batch = (await res.json()) as GitHubRepo[];
@@ -39,7 +45,10 @@ export const githubRouter = createTRPCRouter({
 
     const token = account?.access_token ?? profile?.githubToken ?? null;
 
-    const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
+    const headers: Record<string, string> = {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "whaticando-portfolio",
+    };
     let listUrl: string;
     if (token) {
       headers.Authorization = `Bearer ${token}`;
